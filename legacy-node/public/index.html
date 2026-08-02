@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>昊食点餐</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header" id="app-header" hidden>
+    <a class="brand" href="#" aria-label="昊食点餐首页">
+      <span class="brand-mark">HS</span>
+      <span><strong>昊食点餐</strong><small>门店协作系统</small></span>
+    </a>
+    <div class="header-context"><strong id="current-store">昊食中心店</strong><span class="live-status"><i></i>实时连接</span></div>
+    <div class="account-menu"><span id="current-user"></span><button class="secondary-button" id="logout-button">退出</button></div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <dialog id="dish-dialog" class="dialog">
+    <form id="dish-form" method="dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">菜品资料</p><h2 id="dish-dialog-title">新增菜品</h2></div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label>菜品名称<input name="name" required placeholder="例如：青椒肉丝"></label>
+        <label>菜品分类<input name="category" required placeholder="例如：热菜"></label>
+        <label>售价（元）<input name="price" required type="number" min="0" step="0.01" placeholder="28.00"></label>
+        <label>图片地址<input name="image" type="url" placeholder="https://..."></label>
+        <label class="span-2">菜品描述<textarea name="description" rows="2" placeholder="口味和主要食材"></textarea></label>
+      </div>
+      <div class="recipe-editor-header">
+        <div><p class="eyebrow">制作说明</p><h3>做菜步骤</h3></div>
+        <button type="button" class="secondary-button" id="add-step">添加步骤</button>
+      </div>
+      <div id="recipe-steps" class="recipe-editor"></div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" data-close-dialog>取消</button>
+        <button type="submit" class="primary-button">保存并发布</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="entity-dialog" class="dialog small-dialog">
+    <form id="entity-form" method="dialog">
+      <div class="dialog-header"><div><p class="eyebrow">资料维护</p><h2 id="entity-dialog-title"></h2></div><button type="button" class="icon-button" data-close-entity aria-label="关闭">×</button></div>
+      <div id="entity-fields" class="form-grid"></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button" data-close-entity>取消</button><button type="submit" class="primary-button">保存</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

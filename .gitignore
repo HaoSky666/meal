@@ -1,0 +1,11 @@
+.env
+.idea/
+.gradle/
+**/build/
+**/target/
+**/node_modules/
+**/dist/
+apps/android/local.properties
+legacy-node/data/*.db*
+.DS_Store
+Thumbs.db

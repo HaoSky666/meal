@@ -1,0 +1,50 @@
+spring:
+  application.name: haosky-meal-service
+  autoconfigure.exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/haosky_meal}
+    username: ${DB_USER:haosky}
+    password: ${DB_PASSWORD:haosky_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: 6379
+    password: ${REDIS_PASSWORD:haosky_redis_password}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:haosky}
+    password: ${RABBITMQ_PASSWORD:haosky_rabbit_password}
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 12MB
+server:
+  port: 8080
+  forward-headers-strategy: framework
+management:
+  endpoints.web.exposure.include: health,info,metrics,prometheus
+  endpoint.health.show-details: when_authorized
+meal:
+  jwt-secret: ${JWT_SECRET:replace-this-development-secret-with-at-least-32-bytes}
+  access-token-minutes: 30
+  refresh-token-days: 30
+  recipe-renderer-url: ${RECIPE_RENDERER_URL:}
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:haosky}
+    secret-key: ${MINIO_PASSWORD:haosky_minio_password}
+    bucket: meal-assets
+  push:
+    endpoint: ${PUSH_GATEWAY_ENDPOINT:}
+    token: ${PUSH_GATEWAY_TOKEN:}
+---
+spring.config.activate.on-profile: docker
+spring:
+  datasource.url: jdbc:postgresql://postgres:5432/haosky_meal
+  data.redis.host: redis
+  rabbitmq.host: rabbitmq
+meal.minio.endpoint: http://minio:9000
+meal.recipe-renderer-url: http://recipe-renderer:3000
