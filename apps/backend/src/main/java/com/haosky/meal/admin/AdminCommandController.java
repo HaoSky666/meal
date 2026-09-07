@@ -121,6 +121,18 @@ public class AdminCommandController {
         audit(principal, "USER_DELETE", "USER", id, Map.of("status", "DELETED")); return Map.of("deleted", true);
     }
 
+    @PostMapping("/users/{id}/reset-password") @PreAuthorize("hasAuthority('PERM_USER_MANAGE')") @Transactional
+    Map<String, Object> resetUserPassword(@AuthenticationPrincipal MealPrincipal principal, @PathVariable UUID id, @RequestBody ResetPasswordRequest request) {
+        String password = request.password();
+        if (password == null || password.length() < 8 || password.length() > 64 || !password.matches("^(?=.*[A-Za-z])(?=.*[0-9]).+$"))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "WEAK_PASSWORD", "密码长度必须为8至64位且同时包含字母和数字");
+        int changed = jdbc.update("UPDATE app_user SET password_hash=?,updated_at=now() WHERE id=? AND tenant_id=? AND status<>'DELETED'", passwords.encode(password), id, principal.tenantId());
+        exists(changed, "用户不存在");
+        jdbc.update("UPDATE refresh_session SET revoked_at=now() WHERE user_id=? AND revoked_at IS NULL", id);
+        audit(principal, "USER_RESET_PASSWORD", "USER", id, Map.of("passwordReset", true));
+        return Map.of("reset", true);
+    }
+
     @PostMapping("/dishes") @PreAuthorize("hasAuthority('PERM_DISH_MANAGE')") @Transactional
     Map<String, Object> createDish(@AuthenticationPrincipal MealPrincipal principal, @RequestBody DishRequest request) {
         UUID dishId = UUID.randomUUID(); UUID skuId = UUID.randomUUID();
@@ -259,6 +271,7 @@ public class AdminCommandController {
     public record CategoryRequest(String name, int sortNo, List<Map<String,String>> displayPeriods, String status) { public CategoryRequest { displayPeriods=displayPeriods==null?List.of():displayPeriods; status=status==null?"ACTIVE":status; } }
     public record GroupRequest(UUID storeId, String name, List<String> terminalTypes, List<UUID> memberIds) { public GroupRequest { terminalTypes=terminalTypes==null?List.of("ANDROID_B","PC"):terminalTypes; memberIds=memberIds==null?List.of():memberIds; } }
     public record UserRequest(String account, String mobile, String name, String password, String userType, UUID roleId, String status, List<UUID> storeIds, List<UUID> groupIds) { public UserRequest { password=password==null?"ChangeMe123":password; userType=userType==null?"MERCHANT":userType; status=status==null?"ACTIVE":status; storeIds=storeIds==null?List.of():storeIds; groupIds=groupIds==null?List.of():groupIds; } }
+    public record ResetPasswordRequest(String password) {}
     public record DishRequest(UUID storeId, UUID categoryId, String name, String description, String imageUrl, String status, String skuName, Map<String,String> spec, int price, List<RecipeStepRequest> steps) { public DishRequest { description=description==null?"":description; imageUrl=imageUrl==null?"":imageUrl; status=status==null?"ON_SALE":status; spec=spec==null?Map.of():spec; } }
     public record RecipeStepRequest(String title, String instruction, int durationSeconds, String mediaUrl) { public RecipeStepRequest { mediaUrl=mediaUrl==null?"":mediaUrl; } }
     public record IngredientRequest(String name, String amount) { public IngredientRequest { name=name==null?"":name; amount=amount==null?"":amount; } }

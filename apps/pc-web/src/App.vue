@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, ArrowUp, Bell, DataAnalysis, Delete, Dish, Edit, Files, Link as LinkIcon, OfficeBuilding, Operation, Plus, Refresh, SwitchButton, UploadFilled, User } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp, Bell, DataAnalysis, Delete, Dish, Edit, Files, Key, Link as LinkIcon, OfficeBuilding, Operation, Plus, Refresh, SwitchButton, UploadFilled, User } from '@element-plus/icons-vue'
 
 type Row = Record<string, any>
 type Session = { accessToken: string; refreshToken: string; user: Row }
@@ -162,6 +162,18 @@ async function changeDishState(row: Row, field: 'sale' | 'stock') {
 }
 async function workAction(row: Row, action: 'accept' | 'complete') {
   try { await ElMessageBox.confirm(action === 'accept' ? '确认接收这张工单？' : '确认已经制作并出餐？', '操作确认'); await api.post(`/admin/work-orders/${row.id}/${action}`, { version: row.version }); ElMessage.success(action === 'accept' ? '接单成功' : '工单已完成'); await load() } catch (error: any) { if (error !== 'cancel') ElMessage.error(error.response?.data?.message || error.message || '操作失败') }
+}
+async function resetUserPassword(row: Row) {
+  try {
+    const { value } = await ElMessageBox.prompt(`为用户「${row.name}（${row.account}）」设置新密码，重置后该账号的现有登录会话将全部失效。`, '重置密码', {
+      inputPlaceholder: '8-64位，须同时包含字母和数字',
+      inputPattern: /^(?=.*[A-Za-z])(?=.*[0-9]).{8,64}$/,
+      inputErrorMessage: '密码长度必须为8至64位且同时包含字母和数字',
+      type: 'warning'
+    })
+    await api.post(`/admin/users/${row.id}/reset-password`, { password: value })
+    ElMessage.success('密码已重置，该账号的登录会话已全部失效')
+  } catch (error: any) { if (error !== 'cancel') ElMessage.error(error.response?.data?.message || error.message || '操作失败') }
 }
 async function deleteEntity(type: 'store' | 'category' | 'dish' | 'group' | 'workflow' | 'user', row: Row) {
   const config: Row = {
@@ -349,7 +361,7 @@ onMounted(() => { if (session.value) load() })
         </template>
 
         <template v-if="active === 'organization'">
-          <section class="band"><h3>用户</h3><el-table :data="data"><el-table-column prop="account" label="账号" /><el-table-column prop="name" label="姓名" /><el-table-column prop="user_type" label="类型" /><el-table-column prop="role_name" label="角色" /><el-table-column prop="data_scope" label="数据范围" /><el-table-column label="状态"><template #default="scope">{{ label(scope.row.status) }}</template></el-table-column><el-table-column label="操作" width="130"><template #default="scope"><el-button :icon="Edit" circle title="编辑" @click="openDialog('user', scope.row)" /><el-button :icon="Delete" circle type="danger" plain title="删除" :disabled="scope.row.id === session?.user?.userId" @click="deleteEntity('user', scope.row)" /></template></el-table-column></el-table></section>
+          <section class="band"><h3>用户</h3><el-table :data="data"><el-table-column prop="account" label="账号" /><el-table-column prop="name" label="姓名" /><el-table-column prop="user_type" label="类型" /><el-table-column prop="role_name" label="角色" /><el-table-column prop="data_scope" label="数据范围" /><el-table-column label="状态"><template #default="scope">{{ label(scope.row.status) }}</template></el-table-column><el-table-column label="操作" width="165"><template #default="scope"><el-button :icon="Edit" circle title="编辑" @click="openDialog('user', scope.row)" /><el-button :icon="Key" circle title="重置密码" @click="resetUserPassword(scope.row)" /><el-button :icon="Delete" circle type="danger" plain title="删除" :disabled="scope.row.id === session?.user?.userId" @click="deleteEntity('user', scope.row)" /></template></el-table-column></el-table></section>
           <section class="band"><h3>角色权限</h3><el-table :data="secondary"><el-table-column prop="name" label="角色" width="160" /><el-table-column prop="data_scope" label="范围" width="120" /><el-table-column label="权限"><template #default="scope"><el-tag v-for="permission in scope.row.permissions" :key="permission" class="permission">{{ permission }}</el-tag></template></el-table-column></el-table></section>
         </template>
 
