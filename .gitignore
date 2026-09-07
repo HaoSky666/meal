@@ -9,3 +9,11 @@ apps/android/local.properties
 legacy-node/data/*.db*
 .DS_Store
 Thumbs.db
+
+# UI 自动化调试截图/布局转储（只忽略根目录）
+/*.png
+/*.xml
+
+# 构建产物与本地工具目录
+/*.apk
+.workbuddy/
